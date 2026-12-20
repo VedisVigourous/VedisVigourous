@@ -1177,7 +1177,7 @@ function buildPixelBuilderSprite(t) {
           <animateTransform attributeName="transform" type="rotate"
             values="-40; 62; -25; 62; -40"
             keyTimes="0; 0.22; 0.45; 0.68; 1"
-            dur="0.75s"
+            dur="0.38s"
             repeatCount="indefinite"/>
           <!-- Arm -->
           <rect x="-1" y="-1.5" width="3.5" height="6" rx="1" fill="#f2c29b"/>
@@ -1189,19 +1189,19 @@ function buildPixelBuilderSprite(t) {
         </g>
       </g>
 
-      <!-- Impact sparks popping out at hammer strike zone -->
-      <g transform="translate(13, 18)">
+      <!-- Impact sparks popping out right where the hammer hits the square (15, 10) -->
+      <g transform="translate(15, 10)">
         <rect x="0" y="0" width="2.8" height="2.8" rx="0.6" fill="#ffd166">
-          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.24;0.38;0.64;0.70;1" dur="0.75s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 4,-6; 7,-9; 0,0; 5,-5; 8,-7" keyTimes="0;0.18;0.26;0.38;0.64;0.72;1" dur="0.75s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.24;0.38;0.64;0.70;1" dur="0.38s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 4,-6; 7,-9; 0,0; 5,-5; 8,-7" keyTimes="0;0.18;0.26;0.38;0.64;0.72;1" dur="0.38s" repeatCount="indefinite"/>
         </rect>
         <rect x="-2" y="1" width="2.2" height="2.2" rx="0.5" fill="${t.accentSoft}">
-          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.25;0.4;0.64;0.71;1" dur="0.75s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; -4,-5; -6,-8; 0,0; -3,-7; -5,-10" keyTimes="0;0.18;0.27;0.4;0.64;0.73;1" dur="0.75s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.25;0.4;0.64;0.71;1" dur="0.38s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; -4,-5; -6,-8; 0,0; -3,-7; -5,-10" keyTimes="0;0.18;0.27;0.4;0.64;0.73;1" dur="0.38s" repeatCount="indefinite"/>
         </rect>
         <rect x="2" y="1.5" width="2" height="2" rx="0.5" fill="#ffe899">
-          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.24;0.36;0.64;0.70;1" dur="0.75s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 5,-1; 8,1; 0,0; 6,-2; 9,0" keyTimes="0;0.18;0.26;0.36;0.64;0.72;1" dur="0.75s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;1;0;0;1;0" keyTimes="0;0.18;0.24;0.36;0.64;0.70;1" dur="0.38s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 5,-1; 8,1; 0,0; 6,-2; 9,0" keyTimes="0;0.18;0.26;0.36;0.64;0.72;1" dur="0.38s" repeatCount="indefinite"/>
         </rect>
       </g>
     </g>
@@ -1214,12 +1214,14 @@ function generateStreak(mode, data) {
   const H = 222;
 
   const weeks = data.weeks.slice(-52);
-  const cell = 10.2;
+  const cell = 10.0;
   const gap = 2.5;
   const pitch = cell + gap;
-  const gx0 = 34;
+  const gx0 = 38;
   const gy0 = 88;
-  const loopDur = 11.5; // seconds for Builder to construct the year + maintain current streak!
+  const buildEnd = 0.84;   // 0..84% of loop: Builder visits & fills EVERY active cell from none -> full!
+  const fadeStart = 0.96;  // 84..96%: completed year shines proudly; 96..100%: clean reset to empty L0!
+  const loopDur = 22.0;    // ~0.095s per filled square — brisk, playful, mesmerizing!
 
   const maxDay = Math.max(4, ...weeks.flat().map((d) => d.count));
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1227,14 +1229,10 @@ function generateStreak(mode, data) {
   let lastLabelWi = -99;
   const monthLabels = [];
   const baseCells = [];
-  const builtCells = [];
-  const colTopActive = [];
+  const filledMeta = [];
 
   for (let wi = 0; wi < weeks.length; wi++) {
     const w = weeks[wi];
-    let topDi = 0;
-    let foundActive = false;
-
     if (w[0]) {
       const m = new Date(w[0].date + "T00:00:00Z").getUTCMonth();
       if (m !== lastMonth) {
@@ -1247,79 +1245,115 @@ function generateStreak(mode, data) {
         if (!skipLeadingPartial && wi - lastLabelWi >= 3) {
           lastLabelWi = wi;
           monthLabels.push(
-            `<text x="${(gx0 + wi * pitch).toFixed(1)}" y="${(gy0 + 7 * pitch + 12).toFixed(1)}" class="mono" font-size="10" fill="${t.muted}">${monthNames[m]}</text>`
+            `<text x="${(gx0 + wi * pitch).toFixed(1)}" y="${(gy0 + 7 * pitch + 14).toFixed(1)}" class="mono" font-size="10" fill="${t.muted}">${monthNames[m]}</text>`
           );
         }
       }
     }
 
-    // Builder marches left->right across 0.02..0.70, then stands proudly hammering the active streak (0.70..0.95)!
-    const arrive = 0.02 + (wi / Math.max(1, weeks.length - 1)) * 0.68;
-    const popDone = Math.min(0.76, arrive + 0.025);
-    const fadeStart = 0.95;
-
+    // Collect column cells in serpentine (snake) order: even cols top->bottom, odd cols bottom->top!
+    // Keeps the Builder's path smooth & continuous without jumping across the whole height every week.
+    const colFilled = [];
     for (let di = 0; di < w.length; di++) {
       const d = w[di];
-      let lvl = 0;
+      const x = gx0 + wi * pitch;
+      const y = gy0 + di * pitch;
+      // Solid empty scaffold square (L0) always visible underneath
+      baseCells.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[0]}"/>`);
+
       if (d.count > 0) {
-        if (!foundActive) {
-          topDi = di;
-          foundActive = true;
-        }
         const ratio = d.count / maxDay;
+        let lvl = 1;
         if (ratio >= 0.78) lvl = 5;
         else if (ratio >= 0.55) lvl = 4;
         else if (ratio >= 0.34) lvl = 3;
         else if (ratio >= 0.16) lvl = 2;
-        else lvl = 1;
+        colFilled.push({ wi, di, x, y, lvl });
       }
-      const x = (gx0 + wi * pitch).toFixed(1);
-      const y = (gy0 + di * pitch).toFixed(1);
+    }
+    if (wi % 2 === 1) colFilled.reverse();
+    for (const item of colFilled) filledMeta.push(item);
+  }
 
-      // Subtle empty scaffold square underneath so graph NEVER looks blank!
-      baseCells.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[0]}"/>`);
+  // Assign each filled square an exact visit timestamp in [0, buildEnd]
+  // Builder literally visits EVERY filled cell in order and hammers it from empty (none) -> L1 -> full intensity!
+  const n = filledMeta.length;
+  const builtCells = [];
+  const pathVals = [];
+  const pathTimes = [];
 
-      if (lvl > 0) {
-        // Base scaffold stays richly visible (0.36) before the Builder arrives, then pops to 1.0!
-        const kt = `0;${arrive.toFixed(3)};${popDone.toFixed(3)};${fadeStart};1`;
+  for (let i = 0; i < n; i++) {
+    const c = filledMeta[i];
+    const visit = n > 1 ? (i / (n - 1)) * buildEnd : 0;
+    const ramp1 = Math.min(fadeStart - 0.004, visit + 0.006);
+    const rampFull = Math.min(fadeStart - 0.002, visit + 0.018);
+
+    // Hammer strike offset: sprite's hammer head + sparks strike at local (+14, +11)
+    const bx = (c.x + cell / 2 - 14).toFixed(1);
+    const by = (c.y + cell / 2 - 11).toFixed(1);
+    const tStr = i === 0 ? "0" : visit.toFixed(4);
+    pathVals.push(`${bx},${by}`);
+    pathTimes.push(tStr);
+
+    if (visit === 0) {
+      // First cell fills immediately at t=0..rampFull
+      const opKt = `0;${rampFull.toFixed(4)};${fadeStart};1`;
+      if (c.lvl >= 2) {
+        const midColor = t.levels[Math.max(1, Math.floor((1 + c.lvl) / 2))];
+        const fKt = `0;${ramp1.toFixed(4)};${rampFull.toFixed(4)};${fadeStart};1`;
         builtCells.push(
-          `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[lvl]}">
-            <animate attributeName="opacity" values="0.36;0.36;1;1;0.36" keyTimes="${kt}" dur="${loopDur}s" repeatCount="indefinite"/>
+          `<rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[1]}">
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="${opKt}" dur="${loopDur}s" repeatCount="indefinite"/>
+            <animate attributeName="fill" values="${t.levels[1]};${midColor};${t.levels[c.lvl]};${t.levels[c.lvl]};${t.levels[1]}" keyTimes="${fKt}" dur="${loopDur}s" repeatCount="indefinite"/>
+          </rect>`
+        );
+      } else {
+        builtCells.push(
+          `<rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[1]}">
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="${opKt}" dur="${loopDur}s" repeatCount="indefinite"/>
+          </rect>`
+        );
+      }
+    } else {
+      // Empty (opacity=0 -> L0 shows) until Builder arrives, then ramps L1 -> mid -> full lvl!
+      const opKt = `0;${visit.toFixed(4)};${ramp1.toFixed(4)};${fadeStart};1`;
+      if (c.lvl >= 2) {
+        const midLvl = Math.max(2, Math.ceil((1 + c.lvl) / 2));
+        const fKt = `0;${visit.toFixed(4)};${ramp1.toFixed(4)};${rampFull.toFixed(4)};${fadeStart};1`;
+        builtCells.push(
+          `<rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[c.lvl]}">
+            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="${opKt}" dur="${loopDur}s" repeatCount="indefinite"/>
+            <animate attributeName="fill" values="${t.levels[1]};${t.levels[1]};${t.levels[midLvl]};${t.levels[c.lvl]};${t.levels[c.lvl]};${t.levels[1]}" keyTimes="${fKt}" dur="${loopDur}s" repeatCount="indefinite"/>
+          </rect>`
+        );
+      } else {
+        builtCells.push(
+          `<rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${t.levels[1]}">
+            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="${opKt}" dur="${loopDur}s" repeatCount="indefinite"/>
           </rect>`
         );
       }
     }
-    colTopActive.push({ wi, di: topDi, foundActive });
   }
 
-  // Build smooth Builder patrol path hopping across the 52 weeks
-  // Note: W3C SMIL requires keyTimes to start at exactly 0 and end at exactly 1!
-  const stops = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 51];
-  const pathVals = [];
-  const pathTimes = [];
-  stops.forEach((si, idx) => {
-    const wi = Math.min(weeks.length - 1, si);
-    // Keep -10 offset so hammer swing never clips the vertical divider next to total contributions
-    const bx = (gx0 + wi * pitch + cell / 2 - 10).toFixed(1);
-    const by = (gy0 - 20).toFixed(1);
-    const frac = idx / (stops.length - 1);
-    const tPos = idx === 0 ? "0" : (0.02 + frac * 0.68).toFixed(3);
-    pathVals.push(`${bx},${by}`);
-    pathTimes.push(tPos);
-  });
-  // Hold proudly hammering the current active streak (0.70..0.95) before looping cleanly!
-  const lastStop = pathVals[pathVals.length - 1];
-  pathVals.push(lastStop);
-  pathTimes.push("0.950");
-  pathVals.push(pathVals[0]);
-  pathTimes.push("1");
+  // Fallback if calendar has 0 filled days
+  if (pathVals.length === 0) {
+    pathVals.push("30,90", "30,90");
+    pathTimes.push("0", "1");
+  } else {
+    // Hold proudly hammering the final square (0.84..0.96), then glide back to start (0.96..1.0)
+    const lastStop = pathVals[pathVals.length - 1];
+    pathVals.push(lastStop);
+    pathTimes.push(fadeStart.toFixed(4));
+    pathVals.push(pathVals[0]);
+    pathTimes.push("1");
+  }
 
   const gridEndX = gx0 + weeks.length * pitch;
   const gridH = 7 * pitch;
   const sx = 720;
 
-  const staticX = (gx0 + (weeks.length - 1) * pitch + cell / 2 - 10).toFixed(1);
-  const staticY = (gy0 - 20).toFixed(1);
+  const [staticX, staticY] = pathVals[pathVals.length - 2].split(",");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none">
   <style>
@@ -1337,7 +1371,7 @@ function generateStreak(mode, data) {
   ${animatedRule(`skRule-${mode}`, 0, W, 12, t, "6.0s", "0.7s")}
   <rect x="0" y="29" width="8" height="8" rx="1.5" fill="${t.accent}"/>
   <text x="16" y="38" class="mono" font-size="14" font-weight="700" fill="${t.text}">streak</text>
-  <text x="${W}" y="38" class="mono" font-size="11" fill="${t.muted}" text-anchor="end">52 weeks · builder mode · ${
+  <text x="${W}" y="38" class="mono" font-size="11" fill="${t.muted}" text-anchor="end">52 weeks · ${n} active days built · ${
     data.source === "graphql" ? "live calendar" : "auto-syncs daily"
   }</text>
 
@@ -1349,13 +1383,13 @@ function generateStreak(mode, data) {
   <!-- Empty scaffold grid (always visible underneath) -->
   <g>${baseCells.join("")}</g>
 
-  <!-- Built contribution squares popping in behind the Builder! -->
+  <!-- Built contribution squares ramping from empty (none) -> L1 -> full intensity! -->
   <g>${builtCells.join("")}</g>
 
-  <!-- Month labels cleanly tucked BELOW grid so Builder has unobstructed runway above -->
+  <!-- Month labels cleanly below grid -->
   ${monthLabels.join("")}
 
-  <!-- Tiny pixel-art Builder walking across the year hammering each streak day into place -->
+  <!-- Pixel-art Builder visiting every filled square in snake order & hammering it to full intensity -->
   <g transform="translate(${staticX}, ${staticY})">
     <animateTransform attributeName="transform" type="translate"
       values="${pathVals.join("; ")}"
@@ -1366,7 +1400,7 @@ function generateStreak(mode, data) {
   </g>
 
   <!-- Less / More legend -->
-  <g transform="translate(${(gridEndX - 118).toFixed(1)}, ${gy0 + gridH + 24})">
+  <g transform="translate(${(gridEndX - 118).toFixed(1)}, ${gy0 + gridH + 25})">
     <text x="0" y="8" class="mono" font-size="9.5" fill="${t.muted}">Less</text>
     ${t.levels.map((col, i) => `<rect x="${30 + i * 11}" y="0" width="8.5" height="8.5" rx="1.6" fill="${col}"/>`).join("")}
     <text x="99" y="8" class="mono" font-size="9.5" fill="${t.muted}">More</text>
