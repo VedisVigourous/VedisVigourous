@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="124" viewBox="0 0 420 124" fill="none">
+  <defs>
+    <linearGradient id="cb-light-3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cf222e" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#e5202e" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#cf222e" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cc-light-3"><rect x="0.5" y="0" width="419" height="4" rx="2"/></clipPath>
+  </defs>
+  <style>
+    .mono { font-family: 'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace; }
+    .sans { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      .ldot { animation: none !important; opacity: 1 !important; }
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .ldot { animation: dotPulse 2.4s ease-in-out infinite; }
+  </style>
+
+  <!-- Transparent card frame with subtle hairline & traveling crimson edge trace -->
+  <rect x="0.5" y="0.5" width="419" height="123" rx="8" stroke="#d8dee4" stroke-width="1"/>
+  <g clip-path="url(#cc-light-3)">
+    <rect x="-90" y="0" width="90" height="1.8" fill="url(#cb-light-3)">
+      <animate attributeName="x" from="-90" to="440" dur="5.2s" begin="2.10s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <path d="M0.5 14 L0.5 8 Q0.5 0.5 8 0.5 L18 0.5" stroke="#cf222e" stroke-width="1.5" fill="none"/>
+
+  <!-- Small repo glyph + title -->
+  <rect x="14" y="20" width="5" height="9" rx="1" stroke="#656d76" stroke-width="1.1"/>
+  <text x="28" y="28" class="mono" font-size="13.5" font-weight="700" fill="#cf222e">hackdays-spiker</text>
+
+  <!-- Right-aligned pill badge -->
+  <rect x="347.2" y="15" width="58.8" height="18" rx="9" fill="#cf222e" fill-opacity="0.06" stroke="#cf222e" stroke-opacity="0.26" stroke-width="0.9"/>
+  <text x="376.6" y="27.5" class="mono" font-size="9.5" fill="#e5202e" text-anchor="middle">Top 33</text>
+
+  <!-- Description -->
+  <text x="14" y="55" class="sans" font-size="12.5" fill="#32383f">MLH HackDays browser extension — placed Top 33</text>
+  <text x="14" y="73" class="sans" font-size="12.5" fill="#32383f">out of 120+ competing teams in a live sprint.</text>
+
+  <!-- Footer metadata row with pulsing language dot -->
+  <rect x="14" y="96" width="8" height="8" rx="2" fill="#cf222e" class="ldot" style="animation-delay:1.05s"/>
+  <text x="27" y="104" class="mono" font-size="11" fill="#1f2328">JavaScript</text>
+  <text x="109.0" y="104" class="mono" font-size="10.5" fill="#656d76">Extension  ·  MLH  ·  Hackathon</text>
+  <text x="406" y="104" class="mono" font-size="10.5" fill="#656d76" text-anchor="end">★ 4  ⑂ 2</text>
+</svg>

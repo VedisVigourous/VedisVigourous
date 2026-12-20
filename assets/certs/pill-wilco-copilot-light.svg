@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="28" viewBox="0 0 166 28" fill="none">
+  <style>.mono { font-family: 'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace; }</style>
+  <rect x="0.5" y="0.5" width="165" height="27" rx="6" fill="#cf222e" fill-opacity="0.028" stroke="#d8dee4" stroke-width="1"/>
+  <rect x="9" y="11" width="5.5" height="5.5" rx="1.2" fill="#cf222e"/>
+  <text x="20" y="17.8" class="mono" font-size="10.2" fill="#32383f">Wilco · Copilot Int.</text>
+</svg>

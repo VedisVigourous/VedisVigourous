@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="36" viewBox="0 0 148 36" fill="none">
+  <style>.mono { font-family: 'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace; }</style>
+  <rect x="0.5" y="0.5" width="147" height="35" rx="7" stroke="#d8dee4" stroke-width="1"/>
+  <g transform="translate(18, 8)"><rect x="3.5" y="3.5" width="13" height="13" rx="2.2" fill="#cf222e"/><text x="10" y="13.6" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff" text-anchor="middle">in</text></g>
+  <text x="48" y="22.5" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">LinkedIn</text>
+</svg>

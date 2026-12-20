@@ -1,0 +1,46 @@
+name: Update Profile SVGs
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # Runs daily at 18:00 UTC (23:30 IST)
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/generate-profile.mjs"
+      - "scripts/portrait-data.json"
+      - "scripts/stack-icons.json"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Generate transparent contribution-square SVGs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate profile SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN || secrets.GITHUB_TOKEN }}
+          PROFILE_THEME: "red" # red | red-violet | green
+        run: node scripts/generate-profile.mjs
+
+      - name: Commit & push updated SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/
+          if git diff --cached --quiet; then
+            echo "No SVG changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: update transparent profile SVGs"
+          git push

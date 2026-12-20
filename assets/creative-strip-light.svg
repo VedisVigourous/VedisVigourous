@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="56" viewBox="0 0 860 56" fill="none">
+  <style>.mono { font-family: 'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace; }.sans { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }</style>
+  <rect x="0.5" y="8" width="859" height="42" rx="8" stroke="#d8dee4" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="16" y="25" width="7" height="7" rx="1.4" fill="#cf222e"/>
+  <text x="31" y="33" class="mono" font-size="11.5" font-weight="700" fill="#1f2328">creative studio</text>
+  <text x="158" y="33" class="sans" font-size="12" fill="#32383f">2nd Place — Reel Mind Pictures (Expressions 2021)   ·   Event Design — Google Ambassador Freshers' Party</text>
+  <text x="844" y="33" class="mono" font-size="10.5" fill="#656d76" text-anchor="end">Pr · Ps · Ae · Figma</text>
+</svg>

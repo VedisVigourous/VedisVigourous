@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="36" viewBox="0 0 148 36" fill="none">
+  <style>.mono { font-family: 'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace; }</style>
+  <rect x="0.5" y="0.5" width="147" height="35" rx="7" stroke="#d8dee4" stroke-width="1"/>
+  <g transform="translate(18, 8)"><rect x="3.2" y="5" width="13.6" height="10" rx="1.8" stroke="#1f2328" stroke-width="1.4" fill="none"/><path d="M3.8 6 L10 10.8 L16.2 6" stroke="#1f2328" stroke-width="1.3" fill="none"/></g>
+  <text x="48" y="22.5" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">Email</text>
+</svg>
